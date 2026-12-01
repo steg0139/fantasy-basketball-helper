@@ -116,7 +116,7 @@ const draft = {
   ok(!r.warnings.some((w) => /bumped/.test(w)), "6: no bump warning");
 }
 
-// 7. FA tiers: 3 FAs -> rounds 8,7,6.
+// 7. FA tiers (default start round 11): 3 FAs -> rounds 11,10,9.
 {
   const r = K.computeKeeperCost({
     players: [P("fa1", "F1"), P("fa2", "F2"), P("fa3", "F3")],
@@ -125,22 +125,22 @@ const draft = {
   });
   ok(r.valid, "7: valid FA-only set");
   const rounds = r.keepers.map((k) => k.costRound).sort((a, b) => a - b);
-  eq(rounds, [6, 7, 8], "7: three FAs cost rounds 6,7,8");
+  eq(rounds, [9, 10, 11], "7: three FAs cost rounds 9,10,11");
 }
 
-// 8. FA + drafted collision at round 8 bumps.
-//    Keep an FA (base 8) and a round-9 draftee (base 8) -> second bumps to 7.
+// 8. FA + drafted collision at round 11 bumps.
+//    Keep an FA (base 11) and a round-12 draftee (base 11) -> second bumps to 10.
 {
-  const draft8 = Object.assign({}, draft, { p9: { round: 9 } });
+  const draft8 = Object.assign({}, draft, { p12: { round: 12 } });
   const r = K.computeKeeperCost({
-    players: [P("fa1", "F1"), P("p9", "Nine"), P("p3")],
+    players: [P("fa1", "F1"), P("p12", "Twelve"), P("p3")],
     draft: draft8,
     rounds: 15,
   });
   ok(r.valid, "8: valid");
   const byId = Object.fromEntries(r.keepers.map((k) => [k.playerId, k]));
-  const used = [byId.fa1.costRound, byId.p9.costRound].sort();
-  eq(used, [7, 8], "8: FA(8) and round9-draftee(8) land on 7 and 8");
+  const used = [byId.fa1.costRound, byId.p12.costRound].sort();
+  eq(used, [10, 11], "8: FA(11) and round12-draftee(11) land on 10 and 11");
 }
 
 // 9. Round-1 pick CAN be consumed by a bumped keeper.
@@ -154,7 +154,7 @@ const draft = {
     inventory: inv,
     rounds: 15,
   });
-  // fa1 base 8 but no picks >=... only rounds 1,2 owned -> fa must bump to <=8 avail.
+  // fa1 base 11 but no picks >=... only rounds 1,2 owned -> fa must bump to <=11 avail.
   // Available picks after p2,p3: none left (only two picks owned). So invalid.
   ok(!r.valid, "9a: three keepers but only two picks -> invalid");
 

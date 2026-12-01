@@ -10,11 +10,12 @@ only data entered by hand, and that lives in the browser (localStorage), not in 
   "meta": {
     "leagueKey": "428.l.123456",
     "leagueName": "My Hoops League",
-    "season": 2025,
-    "nextSeason": 2026,
+    "season": 2026,
+    "nextSeason": 2027,
     "rounds": 15,
-    "faCostStartRound": 8,
-    "generatedAt": "2026-10-08T00:00:00Z"
+    "faCostStartRound": 11,
+    "generatedAt": "2026-12-01T00:00:00Z",
+    "rostersAsOf": "2026-12-01"
   },
 
   "teams": [
@@ -45,7 +46,7 @@ only data entered by hand, and that lives in the browser (localStorage), not in 
 - `meta.rounds` — total draft rounds (15 for this league). Sets the bottom bound for
   FA cost bumping and the default pick inventory (1 pick per round, rounds 1..rounds).
 - `meta.faCostStartRound` — the first (cheapest) FA keeper tier. 1 FA = this round,
-  2 FAs = this round and one above, etc. (8, then 7, then 6...).
+  2 FAs = this round and one above, etc. (11, then 10, then 9...).
 - `teams[].roster` — the team's end-of-season roster. These are the keeper-eligible
   players. Each entry references a `playerId` that may or may not appear in `draft`.
 - `draft` — map of `playerId -> { name, round, pick }` for every player taken in the
@@ -67,3 +68,6 @@ only data entered by hand, and that lives in the browser (localStorage), not in 
   highlighted and reset to this recorded inventory.
 - `meta.pickInventorySeason` (optional) — the season the `pickInventory` picks are for
   (normally `nextSeason`).
+- `meta.rostersAsOf` (optional) — date (`YYYY-MM-DD`) the rosters were captured. When
+  present, the page shows a "Rosters as of <date>" note so managers know rosters are
+  provisional and may change.

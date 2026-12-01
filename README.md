@@ -11,7 +11,7 @@ would cost to keep next season, and whether a team has the draft capital to keep
   what matters is the round they were drafted. A player picked up off waivers keeps
   the round they were originally drafted in.
 - A player drafted in **round 1 can't be kept**.
-- **Free-agent adds** (undrafted) cost round 8, then 7, 6, ... as you keep more of them.
+- **Free-agent adds** (undrafted) cost round 11, then 10, 9, ... as you keep more of them.
 - **Picks can be traded**, so a team may own 0, 1, or several picks in a round.
 - If two keepers would cost the same round, they use the picks you own in that round
   first; the excess **bumps up** to the next earlier round where you still have a pick
@@ -63,7 +63,7 @@ player list (stats and all — the parser ignores the stat columns). Paste it in
 roster box, type that team's name, and click **Add team**. Repeat for each team. The
 parser strips Yahoo's glued-on note/injury tags (e.g. `Player Note`, `New Player Note`,
 a trailing `Q`) and keeps diacritics. Any rostered player not found in the draft is
-treated as a free-agent keeper (round-8 cost tier).
+treated as a free-agent keeper (round-11 cost tier).
 
 **Step 3.** Click **Preview** to check what was parsed (each player's keeper cost is
 shown), then **Use this data**. Optionally **Download league.json** to share with the
@@ -142,7 +142,7 @@ To publish the league's data so it auto-loads for everyone (no file picking):
 # after importing in the page, click Export league.json, then:
 cp ~/Downloads/league.json ./league.json
 git add league.json
-git commit -m "Add 2025 league data"
+git commit -m "Add 2026 league data"
 git push
 ```
 

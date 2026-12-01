@@ -7,8 +7,8 @@
  *      (drafted round R  ->  base cost round R-1).
  *    Ownership doesn't matter; what matters is the round the player was drafted.
  *  - A player drafted in round 1 CANNOT be kept (cost would be "round 0").
- *  - Free-agent adds (undrafted) cost from round `faCostStartRound` (8) downward:
- *      1 FA  -> round 8; 2 FAs -> rounds 8 and 7; 3 FAs -> rounds 8, 7, 6; ...
+ *  - Free-agent adds (undrafted) cost from round `faCostStartRound` (11) downward:
+ *      1 FA  -> round 11; 2 FAs -> rounds 11 and 10; 3 FAs -> rounds 11, 10, 9; ...
  *  - Picks can be traded, so a team can own 0, 1, or many picks in a given round.
  *  - Each keeper consumes one owned pick in its cost round. If a cost round is
  *    oversubscribed (more keepers want it than the team owns picks there), the
@@ -156,12 +156,12 @@
    *   draft:   map playerId -> { round }
    *   inventory: { round: count }  team's owned picks for next season
    *   rounds:  total rounds (default 15)
-   *   faCostStartRound: cheapest FA tier (default 8)
+   *   faCostStartRound: cheapest FA tier (default 11)
    * @returns {object} result (see below)
    */
   function computeKeeperCost(opts) {
     const rounds = opts.rounds || 15;
-    const faStart = opts.faCostStartRound || 8;
+    const faStart = opts.faCostStartRound || 11;
     const draft = opts.draft || {};
     const inventory =
       opts.inventory && Object.keys(opts.inventory).length

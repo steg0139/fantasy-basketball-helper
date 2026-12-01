@@ -180,7 +180,7 @@
         </div>
         <div class="field">
           <label>Season (year drafted)</label>
-          <input type="number" class="meta" id="impSeason" placeholder="2025" />
+          <input type="number" class="meta" id="impSeason" placeholder="2026" />
         </div>
         <div class="field">
           <label>Rounds</label>
@@ -188,7 +188,7 @@
         </div>
         <div class="field">
           <label>Cheapest FA cost round</label>
-          <input type="number" class="meta" id="impFa" value="8" />
+          <input type="number" class="meta" id="impFa" value="11" />
         </div>
       </div>
 
@@ -199,7 +199,7 @@
           <li>Select the whole draft board and copy it, then paste below. Pick number,
               player, team/position, and manager lines are all handled.</li>
         </ol>
-        <textarea id="impDraft" placeholder="1.	Nikola Jokić&#10;(DEN - C)&#10;Why so serious?&#10;2.	Victor Wembanyama&#10;(SAS - C)&#10;Wemby FMVP *&#10;...&#10;Round 2&#10;1.	Jaylen Brown&#10;(PHI - SG,SF,PF)&#10;Kawhi Leonard Planting Trees&#10;..."></textarea>
+        <textarea id="impDraft" placeholder="1.	Nikola Jokić&#10;(DEN - C)&#10;CST is Best&#10;2.	Victor Wembanyama&#10;(SAS - C)&#10;NFL *&#10;...&#10;Round 2&#10;1.	Jaylen Brown&#10;(PHI - SG,SF,PF)&#10;Kawhi Leonard Planting Trees&#10;..."></textarea>
       </div>
 
       <div class="field">
@@ -212,7 +212,7 @@
         <div class="inline-fields" style="align-items:flex-end">
           <div class="field" style="flex:1 1 200px">
             <label>Team name</label>
-            <input type="text" id="rosterTeamName" placeholder="e.g. Why so serious?" />
+            <input type="text" id="rosterTeamName" placeholder="e.g. CST is Best" />
           </div>
           <div class="field" style="flex:0 0 auto">
             <button id="rosterAdd">Add team</button>
@@ -308,6 +308,11 @@
     el("loadBanner").innerHTML = "";
     el("app").style.display = "flex";
     const m = data.meta || {};
+    if (m.rostersAsOf) {
+      el("loadBanner").innerHTML =
+        '<div class="banner info" id="asOfNote">Rosters as of ' + escapeHtml(m.rostersAsOf) +
+        ". Rosters are provisional and may change before keepers are due.</div>";
+    }
     el("leagueSub").textContent =
       (m.leagueName || "League") +
       (m.season ? " · " + m.season + " season" : "") +
@@ -424,7 +429,7 @@
       leagueName: el("impName").value.trim() || "My League",
       season: parseInt(el("impSeason").value, 10) || null,
       rounds: parseInt(el("impRounds").value, 10) || 15,
-      faCostStartRound: parseInt(el("impFa").value, 10) || 8,
+      faCostStartRound: parseInt(el("impFa").value, 10) || 11,
       draftText: el("impDraft").value,
     };
   }
@@ -609,7 +614,7 @@
   }
 
   function rounds() { return (league.meta && league.meta.rounds) || 15; }
-  function faStart() { return (league.meta && league.meta.faCostStartRound) || 8; }
+  function faStart() { return (league.meta && league.meta.faCostStartRound) || 11; }
 
   function selectTeam(teamKey) {
     currentTeamKey = teamKey;

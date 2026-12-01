@@ -115,7 +115,7 @@ check(I.looksLikeName("Cade Cunningham") === true, "looksLikeName: real name acc
   ].join("\n")).teams;
 
   const { league, warnings } = I.buildLeagueJson({
-    leagueName: "Test", season: 2025, rounds: 15, faCostStartRound: 8,
+    leagueName: "Test", season: 2025, rounds: 15, faCostStartRound: 11,
     draftRows: draft, rosterTeams: rosters,
   });
 
@@ -135,25 +135,25 @@ check(I.looksLikeName("Cade Cunningham") === true, "looksLikeName: real name acc
   const chosen = team.roster; // Jokic(r1,can't), JWill(r3->2), Grimes(FA)
   const res = K.computeKeeperCost({
     players: chosen.map((p) => ({ playerId: p.playerId, name: p.name })),
-    draft: league.draft, rounds: 15, faCostStartRound: 8,
+    draft: league.draft, rounds: 15, faCostStartRound: 11,
   });
   // Jokic is round 1 -> whole set invalid.
   check(!res.valid, "build+engine: set with Jokic(r1) invalid");
 
-  // Drop Jokic: JWill(r3->2) + Grimes(FA r8) + add White via draft (not rostered here)
+  // Drop Jokic: JWill(r3->2) + Grimes(FA r11) + add White via draft (not rostered here)
   const res2 = K.computeKeeperCost({
     players: [
       { playerId: "n:" + I.normKey("Jalen Williams"), name: "Jalen Williams" },
       { playerId: grimesId, name: "Quentin Grimes" },
       { playerId: "n:" + I.normKey("Derrick White"), name: "Derrick White" },
     ],
-    draft: league.draft, rounds: 15, faCostStartRound: 8,
+    draft: league.draft, rounds: 15, faCostStartRound: 11,
   });
   check(res2.valid, "build+engine: valid 3-keeper set");
   const by = Object.fromEntries(res2.keepers.map((k) => [k.name, k.costRound]));
   eq(by["Jalen Williams"], 2, "build+engine: JWill r3->2");
   eq(by["Derrick White"], 4, "build+engine: White r5->4");
-  eq(by["Quentin Grimes"], 8, "build+engine: Grimes FA->8");
+  eq(by["Quentin Grimes"], 11, "build+engine: Grimes FA->11");
 }
 
 // --- diacritics matching: draft "Jokić" matches roster "Jokic" ---
@@ -215,7 +215,7 @@ const REAL = [
 {
   const { results } = I.parseDraft(REAL);
   const { league, warnings } = I.buildLeagueJson({
-    leagueName: "Dynasty", season: 2025, rounds: 15, faCostStartRound: 8,
+    leagueName: "Dynasty", season: 2025, rounds: 15, faCostStartRound: 11,
     draftRows: results, rosterTeams: [],
   });
   // 5 distinct managers in this slice: Why so serious?, Wemby FMVP *,
@@ -248,7 +248,7 @@ const REAL = [
 
   // A round-1 player can't be kept.
   const resEd = K.computeKeeperCost({
-    players: [edwards, young, mobley], draft: league.draft, rounds: 15, faCostStartRound: 8,
+    players: [edwards, young, mobley], draft: league.draft, rounds: 15, faCostStartRound: 11,
   });
   check(!resEd.valid, "REAL: keeping round-1 Edwards is invalid");
 
@@ -256,18 +256,18 @@ const REAL = [
   // drafted costs plus a borrowed FA to make a legal 3-keeper set.
   const faGuy = { playerId: "n:fa guy", name: "FA Guy" };
   const resOk = K.computeKeeperCost({
-    players: [young, mobley, faGuy], draft: league.draft, rounds: 15, faCostStartRound: 8,
+    players: [young, mobley, faGuy], draft: league.draft, rounds: 15, faCostStartRound: 11,
   });
   check(resOk.valid, "REAL: Young + Mobley + FA is a valid set");
   const by = Object.fromEntries(resOk.keepers.map((k) => [k.name, k.costRound]));
   eq(by["Trae Young"], 1, "REAL: Trae Young R2 -> cost R1");
   eq(by["Evan Mobley"], 2, "REAL: Mobley R3 -> cost R2");
-  eq(by["FA Guy"], 8, "REAL: FA -> R8");
+  eq(by["FA Guy"], 11, "REAL: FA -> R11");
 
   // Young(R2->1) and Curry(R2->1) both need round 1 -> only one round-1 pick on
   // default inventory, so the pair can't both be kept.
   const resClash = K.computeKeeperCost({
-    players: [young, curry, mobley], draft: league.draft, rounds: 15, faCostStartRound: 8,
+    players: [young, curry, mobley], draft: league.draft, rounds: 15, faCostStartRound: 11,
   });
   check(!resClash.valid, "REAL: two round-2 keepers both need R1 -> invalid on default inventory");
 }
@@ -317,5 +317,63 @@ check(I.isBareTeamPosLine("ATL - PG,SG") === true, "teampos: multi position");
 check(I.isBareTeamPosLine("Nikola Jokić") === false, "teampos: name is not teampos");
 check(I.isBareTeamPosLine("97%") === false, "teampos: stat is not teampos");
 
+// --- 2026 lineup view: slot / name+suffixes / TEAM - POS / optional game time ---
+{
+  const LINEUP = [
+    "Pos", "Player",
+    "PG\t", "Immanuel QuickleyPlayer Note", "TOR - PG,SG", "8:30 pm @ HOU",
+    "SG\t", "Ryan RollinsNew Player Note", "MIL - PG,SG ",
+    "SF\t", "Deni AvdijaQNew Player Note", "POR - SG,SF,PF", "11:00 pm vs MIN",
+    "Util\t", "Trey Murphy IIIPNew Player Note", "NOP - SG,SF",
+    "Util\t", "Austin ReavesVideo ForecastNew Player Note", "LAL - PG,SG,SF ",
+    "Util\t", "Tyrese HaliburtonOVideo ForecastPlayer Note", "IND - PG,SG ", "7:00 pm @ CLE",
+    "BN\t", "AJ DybantsaVideo ForecastNew Player Note", "WAS - SF",
+    "BN\t", "Jaime Jaquez Jr.QNew Player Note", "MIL - SG,SF,PF",
+    "IL\t", "Caleb WilsonONo new player Notes", "CHI - PF", "8:00 pm vs NYK",
+    "IL\t", "N. Alexander-WalkerQNew Player Note", "ATL - PG,SG ", "7:30 pm @ MIA",
+  ].join("\n");
+  eq(I.parseOneRoster(LINEUP), [
+    "Immanuel Quickley", "Ryan Rollins", "Deni Avdija", "Trey Murphy III", "Austin Reaves",
+    "Tyrese Haliburton", "AJ Dybantsa", "Jaime Jaquez Jr.", "Caleb Wilson", "N. Alexander-Walker",
+  ], "LINEUP26: names parsed with Q/O/P tags and Video Forecast stripped");
+  eq(I.stripRosterNoteSuffix("Tyrese HaliburtonOVideo ForecastPlayer Note"), "Tyrese Haliburton", "strip: O + Video Forecast + Player Note");
+  eq(I.stripRosterNoteSuffix("Trey Murphy IIIPNew Player Note"), "Trey Murphy III", "strip: P tag");
+  const teams = I.parseLabeledRosters("TEAM: CST is Best \n" + LINEUP + "\nTEAM: NFL *\n" + LINEUP);
+  eq(teams.map((t) => t.name), ["CST is Best", "NFL *"], "LINEUP26: team headers (trailing space trimmed)");
+  eq(teams[1].players.length, 10, "LINEUP26: labeled block parses all players");
+}
+// --- abbreviated first name matches the draft only when unambiguous ---
+{
+  const draftRows = [
+    { round: 8, pick: 1, name: "Nickeil Alexander-Walker" },
+    { round: 3, pick: 2, name: "Cody Williams" },
+    { round: 4, pick: 3, name: "Mark Williams" },
+  ];
+  const { league, warnings } = I.buildLeagueJson({
+    season: 2026, draftRows,
+    rosterTeams: [{ name: "T", players: ["N. Alexander-Walker", "Cody Williams", "Mark Williams", "C. Johnson"] }],
+  });
+  const by = Object.fromEntries(league.teams[0].roster.map((p) => [p.name, p.playerId]));
+  eq(by["Nickeil Alexander-Walker"], "n:nickeil alexander-walker", "ABBR: N. Alexander-Walker -> drafted id");
+  eq(league.draft[by["Nickeil Alexander-Walker"]].round, 8, "ABBR: matches R8 draft entry");
+  check(by["Cody Williams"] !== by["Mark Williams"], "ABBR: Cody/Mark Williams stay distinct");
+  check(league.teams[0].roster.some((p) => p.name === "C. Johnson" && !league.draft[p.playerId]), "ABBR: unknown abbreviated name stays a free agent");
+  check(warnings.some((w) => /Alexander-Walker/.test(w) && /abbreviated/i.test(w)), "ABBR: warning emitted");
+  eq(I.resolveAbbreviatedName("C. Williams", { "n:cody williams": {}, "n:chris williams": {} }), null, "ABBR: two candidates -> no match");
+  eq(I.resolveAbbreviatedName("C. Williams", { "n:mark williams": {} }), null, "ABBR: initial must match");
+}
+// --- pickInventory / rostersAsOf passthrough, FA default round 11 ---
+{
+  const { league } = I.buildLeagueJson({
+    season: 2026, draftRows: [{ round: 3, pick: 1, name: "A B" }],
+    rosterTeams: [{ name: "T", players: ["A B"] }],
+    pickInventory: { T: { 1: 2, 2: 0 } }, rostersAsOf: "2026-12-01",
+  });
+  eq(league.meta.faCostStartRound, 11, "BUILD: faCostStartRound defaults to 11");
+  eq(league.meta.nextSeason, 2027, "BUILD: nextSeason = season + 1");
+  eq(league.meta.pickInventorySeason, 2027, "BUILD: pickInventorySeason");
+  eq(league.meta.rostersAsOf, "2026-12-01", "BUILD: rostersAsOf recorded");
+  eq(league.teams[0].pickInventory, { 1: 2, 2: 0 }, "BUILD: pickInventory attached");
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fails.length) { console.log("\n" + fails.join("\n")); process.exit(1); }

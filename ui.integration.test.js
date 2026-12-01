@@ -54,9 +54,9 @@ function run(teamKey, selectedIds, inventory) {
   const r = run("428.l.000000.t.1", ["900", "901", "103"]);
   check(r.valid, "C: valid");
   const by = Object.fromEntries(r.keepers.map((k) => [k.playerId, k.costRound]));
-  // Two FAs -> R8 and R7; White -> R4.
+  // Two FAs -> R11 and R10; White -> R4.
   const faCosts = [by["900"], by["901"]].sort();
-  check(JSON.stringify(faCosts) === JSON.stringify([7, 8]), "C: two FAs -> R7 & R8, got " + faCosts);
+  check(JSON.stringify(faCosts) === JSON.stringify([10, 11]), "C: two FAs -> R10 & R11, got " + faCosts);
   check(by["103"] === 4, "C: White -> R4");
 }
 
@@ -80,5 +80,21 @@ function run(teamKey, selectedIds, inventory) {
   check(!r.valid, "E: three keepers but one pick -> invalid");
 }
 
+// F) The live league.json: FA start round 11, as-of date, 8 teams, pick grid sums.
+{
+  const live = JSON.parse(fs.readFileSync("./league.json", "utf8"));
+  check(live.meta.faCostStartRound === 11, "F: live league.json faCostStartRound is 11");
+  check(/^\d{4}-\d{2}-\d{2}$/.test(live.meta.rostersAsOf), "F: rostersAsOf present");
+  check(live.teams.length === 8, "F: 8 teams");
+  for (let r = 1; r <= live.meta.rounds; r++) {
+    const sum = live.teams.reduce((a, t) => a + t.pickInventory[r], 0);
+    check(sum === 8, "F: round " + r + " picks sum to 8, got " + sum);
+  }
+  live.teams.forEach((t) => {
+    const sum = Object.values(t.pickInventory).reduce((a, b) => a + b, 0);
+    check(sum === 15, "F: " + t.name + " owns 15 picks, got " + sum);
+  });
+  check(/Rosters as of/.test(fs.readFileSync("./index.html", "utf8")), "F: index.html renders the as-of note");
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fails.length) { console.log("\n" + fails.join("\n")); process.exit(1); }

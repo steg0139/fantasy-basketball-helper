@@ -396,11 +396,22 @@
         const candidate = (lines[i + 1] || "").trim();
         if (!candidate || /^\(empty\)$/i.test(candidate)) continue;
         if (isPosSlotLine(candidate) || isGameResultLine(candidate)) continue;
-        const name = cleanName(candidate);
+        // Newer lineup view glues note/injury suffixes onto the name
+        // ("Deni AvdijaQNew Player Note"); strip them before the generic cleanup.
+        const name = cleanName(stripRosterNoteSuffix(candidate));
         if (looksLikeName(name)) names.push(name);
       }
     }
     return names;
+  }
+  // The newer lineup view puts the "TEAM - POS" line right after the name line
+  // that follows a position-slot label (slot, name, TEAM - POS). Older formats
+  // never have that shape, so this keeps them on their existing parsers.
+  function hasSlotNameTeamPosShape(lines) {
+    for (let i = 0; i + 2 < lines.length; i++) {
+      if (isPosSlotLine(lines[i]) && isBareTeamPosLine(lines[i + 2])) return true;
+    }
+    return false;
   }
 
   /**
@@ -414,7 +425,7 @@
     const lines = text.split(/\r?\n/);
     const hasPosSlots = lines.some((l) => isPosSlotLine(l));
     const hasBareTeamPos = lines.some((l) => isBareTeamPosLine(l));
-    if (hasPosSlots && !hasBareTeamPos) {
+    if (hasPosSlots && (!hasBareTeamPos || hasSlotNameTeamPosShape(lines))) {
       return parseLineupRoster(text);
     }
     if (hasBareTeamPos) {
@@ -474,6 +485,8 @@
     let t = s.trim();
     // Remove the note phrase at the end (order matters: longest/specific first).
     t = t.replace(/(No new player Notes?|New Player Note|Player Note|Notes?)\s*$/i, "");
+    // The newer lineup view also glues "Video Forecast" between the tag and the note.
+    t = t.replace(/(?:\s*Video Forecast)+\s*$/i, "");
     // Remove a trailing injury designation letter glued on (Q, O, D, GTD, etc.)
     // but only a single uppercase letter or short tag right before where the note was.
     t = t.replace(/(?:GTD|OUT|DTD|[QODP])\s*$/, function (m) {
@@ -523,6 +536,21 @@
       .trim();
   }
 
+  // Resolve a roster name with an abbreviated first name ("N. Alexander-Walker")
+  // to a drafted player. Only matches when exactly one drafted name has that first
+  // initial and the exact same (normalized) remainder; otherwise returns null.
+  function resolveAbbreviatedName(name, draft) {
+    const m = String(name).trim().match(/^([A-Za-z])\.\s+(.+)$/);
+    if (!m) return null;
+    const initial = m[1].toLowerCase();
+    const rest = normKey(m[2]);
+    const hits = Object.keys(draft).filter((id) => {
+      const k = id.slice(2);
+      const sp = k.indexOf(" ");
+      return sp > 0 && k[0] === initial && k.slice(sp + 1) === rest;
+    });
+    return hits.length === 1 ? hits[0] : null;
+  }
   /**
    * Combine parsed draft + rosters into a league.json object.
    *
@@ -544,7 +572,7 @@
    */
   function buildLeagueJson(opts) {
     const rounds = opts.rounds || 15;
-    const faStart = opts.faCostStartRound || 8;
+    const faStart = opts.faCostStartRound || 11;
     const draftRows = opts.draftRows || [];
     const rosterTeams = opts.rosterTeams || [];
     const warnings = [];
@@ -602,6 +630,21 @@
       }
     }
 
+    // Roster names with an abbreviated first name ("N. Alexander-Walker") match the
+    // drafted player by initial + exact surname, only when that is unambiguous.
+    for (const t of teams) {
+      for (const p of t.roster) {
+        if (draft[p.playerId]) continue;
+        const id = resolveAbbreviatedName(p.name, draft);
+        if (id) {
+          warnings.push(
+            'Matched abbreviated roster name "' + p.name + '" (' + t.name + ') to drafted player "' +
+            draft[id].name + '" (round ' + draft[id].round + ").");
+          p.playerId = id;
+          p.name = draft[id].name;
+        }
+      }
+    }
     // Note any rostered players not found in the draft (they'll be treated as FAs).
     const faNames = [];
     for (const t of teams) {
@@ -616,6 +659,14 @@
       );
     }
 
+    // Optional next-draft pick ownership: { teamName: { round: count } }.
+    if (opts.pickInventory) {
+      for (const t of teams) {
+        const inv = opts.pickInventory[t.name];
+        if (inv) t.pickInventory = inv;
+        else warnings.push('No pick inventory supplied for team "' + t.name + '".');
+      }
+    }
     return {
       league: {
         meta: {
@@ -628,6 +679,8 @@
           generatedAt: new Date().toISOString(),
           source: "paste-import",
           rosterSource: rosterSource,
+          ...(opts.pickInventory ? { pickInventorySeason: opts.season ? opts.season + 1 : null } : {}),
+          ...(opts.rostersAsOf ? { rostersAsOf: opts.rostersAsOf } : {}),
         },
         teams,
         draft,
@@ -640,6 +693,6 @@
     cleanName, looksLikeName, parseDraft, parseYahooDraft, parseTabDraft, parseRosters,
     parseOneRoster, parseYahooRoster, parseLineupRoster, parseLabeledRosters,
     stripRosterNoteSuffix, isBareTeamPosLine, isPosSlotLine,
-    normKey, buildLeagueJson, isTeamPosLine, matchPickLine,
+    normKey, buildLeagueJson, resolveAbbreviatedName, isTeamPosLine, matchPickLine,
   };
 });

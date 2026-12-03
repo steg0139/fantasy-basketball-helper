@@ -10,7 +10,7 @@
     "source": "paste-import",
     "rosterSource": "roster-paste",
     "pickInventorySeason": 2027,
-    "rostersAsOf": "2026-12-01"
+    "rostersAsOf": "2026-12-03"
   },
   "teams": [
     {
@@ -37,18 +37,6 @@
         {
           "playerId": "n:miles bridges",
           "name": "Miles Bridges"
-        },
-        {
-          "playerId": "n:alperen sengun",
-          "name": "Alperen Şengün"
-        },
-        {
-          "playerId": "n:karl-anthony towns",
-          "name": "Karl-Anthony Towns"
-        },
-        {
-          "playerId": "n:devin booker",
-          "name": "Devin Booker"
         },
         {
           "playerId": "n:deni avdija",
@@ -81,24 +69,36 @@
         {
           "playerId": "n:jaime jaquez jr",
           "name": "Jaime Jaquez Jr."
+        },
+        {
+          "playerId": "n:brandin podziemski",
+          "name": "Brandin Podziemski"
+        },
+        {
+          "playerId": "n:saddiq bey",
+          "name": "Saddiq Bey"
+        },
+        {
+          "playerId": "n:wendell carter jr",
+          "name": "Wendell Carter Jr."
         }
       ],
       "pickInventory": {
-        "1": 1,
-        "2": 1,
-        "3": 1,
-        "4": 1,
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
         "5": 1,
-        "6": 1,
+        "6": 0,
         "7": 2,
         "8": 1,
         "9": 0,
         "10": 1,
         "11": 1,
         "12": 1,
-        "13": 1,
-        "14": 1,
-        "15": 1
+        "13": 0,
+        "14": 0,
+        "15": 0
       }
     },
     {
@@ -683,10 +683,6 @@
           "name": "Nickeil Alexander-Walker"
         },
         {
-          "playerId": "n:brandin podziemski",
-          "name": "Brandin Podziemski"
-        },
-        {
           "playerId": "n:desmond bane",
           "name": "Desmond Bane"
         },
@@ -695,16 +691,8 @@
           "name": "Devin Vassell"
         },
         {
-          "playerId": "n:saddiq bey",
-          "name": "Saddiq Bey"
-        },
-        {
           "playerId": "n:julius randle",
           "name": "Julius Randle"
-        },
-        {
-          "playerId": "n:wendell carter jr",
-          "name": "Wendell Carter Jr."
         },
         {
           "playerId": "n:cameron boozer",
@@ -713,24 +701,36 @@
         {
           "playerId": "n:zach lavine",
           "name": "Zach LaVine"
+        },
+        {
+          "playerId": "n:alperen sengun",
+          "name": "Alperen Şengün"
+        },
+        {
+          "playerId": "n:karl-anthony towns",
+          "name": "Karl-Anthony Towns"
+        },
+        {
+          "playerId": "n:devin booker",
+          "name": "Devin Booker"
         }
       ],
       "pickInventory": {
-        "1": 1,
-        "2": 1,
-        "3": 1,
-        "4": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
         "5": 1,
-        "6": 1,
+        "6": 2,
         "7": 1,
         "8": 1,
         "9": 0,
         "10": 1,
         "11": 0,
         "12": 1,
-        "13": 2,
-        "14": 2,
-        "15": 1
+        "13": 3,
+        "14": 3,
+        "15": 2
       }
     }
   ],
